@@ -1,17 +1,192 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/8.0.171" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mycompany.presengo.controller.PrimaryController">
-   <children>
-      <Label text="Primary View" />
-      <Button fx:id="primaryButton" text="Switch to Secondary View" onAction="#switchToSecondary"/>
-   </children>
-   <padding>
-      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-   </padding>
-</VBox>
+<BorderPane prefHeight="720.0" prefWidth="1100.0"
+            style="-fx-background-color: #F4F6FA;"
+            xmlns="http://javafx.com/javafx/8.0.171"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.presengo.controller.PrimaryController">
 
+    <!-- SIDEBAR -->
+    <left>
+        <VBox prefWidth="220.0" spacing="18.0"
+              style="-fx-background-color: #172554;"
+              BorderPane.alignment="CENTER">
+
+            <padding>
+                <Insets top="28" right="16" bottom="20" left="16"/>
+            </padding>
+
+            <children>
+                <Label text="PresenGo"
+                       style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+
+                <Label text="SMART CAMPUS"
+                       style="-fx-font-size: 10px; -fx-text-fill: #93C5FD;"/>
+
+                <Separator style="-fx-opacity: 0.35;"/>
+
+                <Label text="MENU UTAMA"
+                       style="-fx-text-fill: #93C5FD; -fx-font-size: 10px;"/>
+
+                <Button text="Dashboard"
+                        onAction="#showDashboard"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: #2563EB; -fx-text-fill: white; -fx-background-radius: 7; -fx-alignment: CENTER_LEFT;"/>
+
+                <Button text="Data Mahasiswa"
+                        onAction="#showStudents"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; -fx-text-fill: white; -fx-alignment: CENTER_LEFT;"/>
+
+                <Button text="Mata Kuliah"
+                        onAction="#showCourses"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; -fx-text-fill: white; -fx-alignment: CENTER_LEFT;"/>
+
+                <Button text="Sesi Presensi"
+                        onAction="#showSessions"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; -fx-text-fill: white; -fx-alignment: CENTER_LEFT;"/>
+
+                <Button text="Laporan"
+                        onAction="#showReports"
+                        maxWidth="Infinity"
+                        style="-fx-background-color: transparent; -fx-text-fill: white; -fx-alignment: CENTER_LEFT;"/>
+
+                <Separator style="-fx-opacity: 0.35;"/>
+
+                <Label text="PresenGo v1.0"
+                       style="-fx-text-fill: #93C5FD; -fx-font-size: 11px;"/>
+            </children>
+        </VBox>
+    </left>
+
+    <!-- HEADER -->
+    <top>
+        <HBox alignment="CENTER_RIGHT" spacing="12"
+              style="-fx-background-color: white; -fx-border-color: #E5E7EB; -fx-border-width: 0 0 1 0;">
+
+            <padding>
+                <Insets top="18" right="30" bottom="18" left="30"/>
+            </padding>
+
+            <children>
+                <Label text="Sistem Informasi Absensi Mahasiswa"
+                       style="-fx-font-size: 13px; -fx-text-fill: #64748B;"/>
+
+                <Label text="Admin"
+                       style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #172554;"/>
+            </children>
+        </HBox>
+    </top>
+
+    <!-- KONTEN UTAMA -->
+    <center>
+        <VBox spacing="22">
+
+            <padding>
+                <Insets top="30" right="30" bottom="30" left="30"/>
+            </padding>
+
+            <children>
+                <VBox spacing="7">
+                    <Label fx:id="pageTitle"
+                           text="Dashboard"
+                           style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #172554;"/>
+
+                    <Label fx:id="pageDescription"
+                           text="Ringkasan aktivitas PresenGo."
+                           style="-fx-font-size: 13px; -fx-text-fill: #64748B;"/>
+                </VBox>
+
+                <Label text="Ringkasan Sistem"
+                       style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #172554;"/>
+
+                <HBox spacing="15">
+                    <children>
+                        <VBox prefWidth="180" spacing="10"
+                              style="-fx-background-color: white; -fx-background-radius: 10;">
+                            <padding>
+                                <Insets top="18" right="18" bottom="18" left="18"/>
+                            </padding>
+                            <children>
+                                <Label text="Total Mahasiswa"
+                                       style="-fx-text-fill: #64748B;"/>
+                                <Label text="0"
+                                       style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #2563EB;"/>
+                            </children>
+                        </VBox>
+
+                        <VBox prefWidth="180" spacing="10"
+                              style="-fx-background-color: white; -fx-background-radius: 10;">
+                            <padding>
+                                <Insets top="18" right="18" bottom="18" left="18"/>
+                            </padding>
+                            <children>
+                                <Label text="Mata Kuliah"
+                                       style="-fx-text-fill: #64748B;"/>
+                                <Label text="0"
+                                       style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #16A34A;"/>
+                            </children>
+                        </VBox>
+
+                        <VBox prefWidth="180" spacing="10"
+                              style="-fx-background-color: white; -fx-background-radius: 10;">
+                            <padding>
+                                <Insets top="18" right="18" bottom="18" left="18"/>
+                            </padding>
+                            <children>
+                                <Label text="Sesi Aktif"
+                                       style="-fx-text-fill: #64748B;"/>
+                                <Label text="0"
+                                       style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #D97706;"/>
+                            </children>
+                        </VBox>
+
+                        <VBox prefWidth="180" spacing="10"
+                              style="-fx-background-color: white; -fx-background-radius: 10;">
+                            <padding>
+                                <Insets top="18" right="18" bottom="18" left="18"/>
+                            </padding>
+                            <children>
+                                <Label text="Presensi Hari Ini"
+                                       style="-fx-text-fill: #64748B;"/>
+                                <Label text="0"
+                                       style="-fx-font-size: 27px; -fx-font-weight: bold; -fx-text-fill: #7C3AED;"/>
+                            </children>
+                        </VBox>
+                    </children>
+                </HBox>
+
+                <VBox spacing="12"
+                      style="-fx-background-color: white; -fx-background-radius: 10;">
+
+                    <padding>
+                        <Insets top="20" right="20" bottom="20" left="20"/>
+                    </padding>
+
+                    <children>
+                        <Label text="Informasi PresenGo"
+                               style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #172554;"/>
+
+                        <Label text="Selamat datang di sistem PresenGo."
+                               style="-fx-font-size: 14px; -fx-text-fill: #334155;"/>
+
+                        <Label text="Kelola sesi perkuliahan dan pantau kehadiran mahasiswa melalui satu aplikasi."
+                               wrapText="true"
+                               style="-fx-font-size: 13px; -fx-text-fill: #64748B;"/>
+                    </children>
+                </VBox>
+            </children>
+        </VBox>
+    </center>
+
+</BorderPane>

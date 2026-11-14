@@ -1,23 +1,36 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.presengo.model;
 
-/**
- *
- * @author Iztihadi
- */
 public class Mahasiswa extends Pengguna {
+    private String programStudi;
+    private int angkatan;
 
-    // Constructor
-    public Mahasiswa(String nama, String nim) {
+    public Mahasiswa(String nama, String nim, String programStudi, int angkatan) {
         super(nama, nim);
+
+        this.programStudi = programStudi;
+        this.angkatan = angkatan;
     }
 
-    // Method khusus mahasiswa
-    public void tampilkanIdentitas() {
+    public String getProgramStudi(){
+        return programStudi;
+    }
+
+    public void setprogramStudi(String programStudi) {
+        this.programStudi = programStudi;
+    }
+
+    public int getAngkatan(){
+        return angkatan;
+    }
+
+    public void setAngkatan (int angkatan) {
+        this.angkatan = angkatan;
+    }
+
+    public void tampilkaninfo(){
         System.out.println("Nama: " + getNama());
         System.out.println("NIM: " + getNim());
+        System.out.println("Program Studi: " + programStudi);
+        System.out.println("Angkatan:" + angkatan);
     }
 }

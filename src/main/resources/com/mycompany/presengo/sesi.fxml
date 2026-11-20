@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox spacing="15" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.presengo.controller.SesiController">
+
+    <!-- Kiri: buat & daftar sesi -->
+    <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="460">
+        <Label text="Buat Sesi Baru" styleClass="section-title"/>
+        <GridPane hgap="8" vgap="8">
+            <columnConstraints>
+                <ColumnConstraints minWidth="80"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label text="Mata Kuliah" GridPane.rowIndex="0"/>
+            <ComboBox fx:id="cbMataKuliah" maxWidth="Infinity" promptText="Pilih mata kuliah" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+            <Label text="Pertemuan" GridPane.rowIndex="1"/>
+            <TextField fx:id="txtPertemuan" promptText="Contoh: 1" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <Label text="Tanggal" GridPane.rowIndex="2"/>
+            <DatePicker fx:id="dpTanggal" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+            <Label text="Topik" GridPane.rowIndex="3"/>
+            <TextField fx:id="txtTopik" promptText="Materi perkuliahan" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        </GridPane>
+        <HBox spacing="8">
+            <Button text="Buat Sesi" onAction="#buatSesi" styleClass="btn-primary"/>
+            <Button text="Buka Sesi &amp; Tampilkan QR" onAction="#bukaSesiQr" styleClass="btn-success"/>
+            <Button text="Tutup Sesi" onAction="#tutupSesi" styleClass="btn-secondary"/>
+            <Button text="Hapus" onAction="#hapusSesi" styleClass="btn-danger"/>
+        </HBox>
+        <TableView fx:id="tableSesi" VBox.vgrow="ALWAYS">
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="kolomMk" text="Mata Kuliah"/>
+                <TableColumn fx:id="kolomPertemuan" text="Ke-" maxWidth="50"/>
+                <TableColumn fx:id="kolomTanggal" text="Tanggal"/>
+                <TableColumn fx:id="kolomTopik" text="Topik"/>
+                <TableColumn fx:id="kolomStatus" text="Status"/>
+            </columns>
+            <placeholder><Label text="Belum ada sesi"/></placeholder>
+        </TableView>
+    </VBox>
+
+    <!-- Kanan: pencatatan presensi -->
+    <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="420">
+        <Label fx:id="lblSesiDipilih" text="Pilih sesi untuk mencatat presensi" styleClass="section-title" wrapText="true"/>
+        <Label text="Mahasiswa yang scan QR otomatis tercatat Hadir. Admin dapat mengoreksi (Izin/Sakit) dengan klik dua kali kolom Kehadiran." wrapText="true" style="-fx-text-fill: #64748B;"/>
+        <TableView fx:id="tablePresensi" VBox.vgrow="ALWAYS">
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+            <columns>
+                <TableColumn fx:id="kolomNim" text="NIM" editable="false"/>
+                <TableColumn fx:id="kolomNama" text="Nama" editable="false"/>
+                <TableColumn fx:id="kolomKehadiran" text="Kehadiran"/>
+            </columns>
+            <placeholder><Label text="Tidak ada data"/></placeholder>
+        </TableView>
+        <HBox spacing="8">
+            <Button text="Muat Ulang" onAction="#refreshPresensi" styleClass="btn-secondary"/>
+            <Button text="Tandai Semua Hadir" onAction="#semuaHadir" styleClass="btn-secondary"/>
+            <Button text="Simpan Presensi" onAction="#simpanPresensi" styleClass="btn-success"/>
+        </HBox>
+    </VBox>
+</HBox>

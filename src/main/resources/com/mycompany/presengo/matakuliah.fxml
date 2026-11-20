@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="12" styleClass="card" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.presengo.controller.MataKuliahController">
+
+    <GridPane hgap="10" vgap="10">
+        <columnConstraints>
+            <ColumnConstraints minWidth="100"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+            <ColumnConstraints minWidth="100"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="Kode" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <TextField fx:id="txtKode" promptText="Contoh: IF201" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label text="Nama MK" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+        <TextField fx:id="txtNama" promptText="Pemrograman Berorientasi Objek" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+        <Label text="SKS" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="txtSks" promptText="1 - 6" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label text="Dosen" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+        <TextField fx:id="txtDosen" promptText="Nama dosen pengampu" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+    </GridPane>
+
+    <HBox spacing="10">
+        <Button text="Tambah" onAction="#tambah" styleClass="btn-primary"/>
+        <Button text="Simpan Perubahan" onAction="#ubah" styleClass="btn-success"/>
+        <Button text="Hapus" onAction="#hapus" styleClass="btn-danger"/>
+        <Button text="Bersihkan Form" onAction="#bersihkan" styleClass="btn-secondary"/>
+    </HBox>
+
+    <TableView fx:id="tableMataKuliah" VBox.vgrow="ALWAYS">
+        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="kolomKode" text="Kode"/>
+            <TableColumn fx:id="kolomNama" text="Nama Mata Kuliah"/>
+            <TableColumn fx:id="kolomSks" text="SKS"/>
+            <TableColumn fx:id="kolomDosen" text="Dosen"/>
+        </columns>
+        <placeholder><Label text="Belum ada data mata kuliah"/></placeholder>
+    </TableView>
+</VBox>

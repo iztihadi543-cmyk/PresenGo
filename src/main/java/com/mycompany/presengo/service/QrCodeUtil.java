@@ -1,4 +1,4 @@
-package com.mycompany.presengo.util;
+package com.mycompany.presengo.service;
 
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;

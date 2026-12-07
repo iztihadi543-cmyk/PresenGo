@@ -1,10 +1,12 @@
 package com.mycompany.presengo.controller;
 
 import com.mycompany.presengo.model.Mahasiswa;
-import com.mycompany.presengo.service.MahasiswaService;
-import com.mycompany.presengo.util.AlertUtil;
+import com.mycompany.presengo.service.AlertUtil;
+import com.mycompany.presengo.service.DataService;
 import java.sql.SQLException;
 import java.util.Locale;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
@@ -25,8 +27,8 @@ public class MahasiswaController {
     @FXML private TableColumn<Mahasiswa, String> kolomProgramStudi;
     @FXML private TableColumn<Mahasiswa, Integer> kolomAngkatan;
 
-    private final MahasiswaService mahasiswaService = new MahasiswaService();
-    private Mahasiswa mahasiswaDipilih;
+    private final DataService dataService = new DataService();
+    private final ObservableList<Mahasiswa> daftarMahasiswa = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -35,15 +37,7 @@ public class MahasiswaController {
         kolomProgramStudi.setCellValueFactory(new PropertyValueFactory<>("programStudi"));
         kolomAngkatan.setCellValueFactory(new PropertyValueFactory<>("angkatan"));
 
-        try {
-            mahasiswaService.muatData();
-        } catch (SQLException e) {
-            AlertUtil.error("Gagal memuat data mahasiswa: " + e.getMessage());
-        }
-
-        FilteredList<Mahasiswa> dataTersaring =
-                new FilteredList<>(mahasiswaService.getDaftarMahasiswa(), d -> true);
-
+        FilteredList<Mahasiswa> dataTersaring = new FilteredList<>(daftarMahasiswa, d -> true);
         txtCari.textProperty().addListener((obs, lama, baru) ->
                 dataTersaring.setPredicate(m -> {
                     if (baru == null || baru.isBlank()) {
@@ -53,11 +47,9 @@ public class MahasiswaController {
                     return m.getNama().toLowerCase(Locale.ROOT).contains(k)
                             || m.getNim().toLowerCase(Locale.ROOT).contains(k);
                 }));
-
         tableMahasiswa.setItems(dataTersaring);
 
         tableMahasiswa.getSelectionModel().selectedItemProperty().addListener((obs, lama, baru) -> {
-            mahasiswaDipilih = baru;
             if (baru != null) {
                 txtNama.setText(baru.getNama());
                 txtNim.setText(baru.getNim());
@@ -65,42 +57,48 @@ public class MahasiswaController {
                 txtAngkatan.setText(String.valueOf(baru.getAngkatan()));
             }
         });
+
+        muatData();
     }
 
-    /** Validasi form, mengembalikan objek Mahasiswa atau null jika tidak valid. */
-    private Mahasiswa bacaForm() {
+    private void muatData() {
+        try {
+            daftarMahasiswa.setAll(dataService.findAllMahasiswa());
+        } catch (SQLException e) {
+            AlertUtil.error("Gagal memuat data mahasiswa: " + e.getMessage());
+        }
+    }
+
+    /** Membaca dan memvalidasi form, mengembalikan objek Mahasiswa atau null jika tidak valid. */
+    private Mahasiswa bacaForm(int id) {
         String nama = txtNama.getText().trim();
         String nim = txtNim.getText().trim();
         String prodi = txtProgramStudi.getText().trim();
         String angkatanText = txtAngkatan.getText().trim();
 
-        if (nama.isEmpty() || nim.isEmpty() || prodi.isEmpty() || angkatanText.isEmpty()) {
-            AlertUtil.warning("Semua data harus diisi!");
-            return null;
-        }
+        int angkatan;
         try {
-            int angkatan = Integer.parseInt(angkatanText);
-            if (angkatan <= 0) {
-                AlertUtil.warning("Angkatan harus lebih dari 0!");
-                return null;
-            }
-            return new Mahasiswa(nama, nim, prodi, angkatan);
+            angkatan = angkatanText.isEmpty() ? 0 : Integer.parseInt(angkatanText);
         } catch (NumberFormatException e) {
             AlertUtil.error("Angkatan harus berupa angka!");
             return null;
         }
+
+        Mahasiswa m = new Mahasiswa(id, nama, nim, prodi, angkatan);
+        return AlertUtil.validasi(m) ? m : null;
     }
 
     @FXML
     private void tambahMahasiswa() {
-        Mahasiswa m = bacaForm();
+        Mahasiswa m = bacaForm(0);
         if (m == null) {
             return;
         }
         try {
-            mahasiswaService.tambahMahasiswa(m);
+            dataService.tambahMahasiswa(m);
             AlertUtil.info("Data mahasiswa berhasil ditambahkan!");
             bersihkanForm();
+            muatData();
         } catch (IllegalArgumentException e) {
             AlertUtil.warning(e.getMessage());
         } catch (SQLException e) {
@@ -110,19 +108,20 @@ public class MahasiswaController {
 
     @FXML
     private void ubahMahasiswa() {
-        if (mahasiswaDipilih == null) {
+        Mahasiswa dipilih = tableMahasiswa.getSelectionModel().getSelectedItem();
+        if (dipilih == null) {
             AlertUtil.warning("Pilih mahasiswa yang ingin diubah!");
             return;
         }
-        Mahasiswa baru = bacaForm();
+        Mahasiswa baru = bacaForm(dipilih.getId());
         if (baru == null) {
             return;
         }
         try {
-            mahasiswaService.ubahMahasiswa(mahasiswaDipilih, baru);
-            tableMahasiswa.refresh();
+            dataService.ubahMahasiswa(baru);
             AlertUtil.info("Data mahasiswa berhasil diperbarui!");
             bersihkanForm();
+            muatData();
         } catch (IllegalArgumentException e) {
             AlertUtil.warning(e.getMessage());
         } catch (SQLException e) {
@@ -141,9 +140,10 @@ public class MahasiswaController {
             return;
         }
         try {
-            mahasiswaService.hapusMahasiswa(m);
+            dataService.hapusMahasiswa(m);
             AlertUtil.info("Data mahasiswa berhasil dihapus!");
             bersihkanForm();
+            muatData();
         } catch (SQLException e) {
             AlertUtil.error("Database error: " + e.getMessage());
         }
@@ -155,7 +155,6 @@ public class MahasiswaController {
         txtNim.clear();
         txtProgramStudi.clear();
         txtAngkatan.clear();
-        mahasiswaDipilih = null;
         tableMahasiswa.getSelectionModel().clearSelection();
     }
 }

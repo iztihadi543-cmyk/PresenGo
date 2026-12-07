@@ -3,9 +3,10 @@ package com.mycompany.presengo.controller;
 import com.mycompany.presengo.model.MataKuliah;
 import com.mycompany.presengo.model.Presensi;
 import com.mycompany.presengo.model.SesiPresensi;
-import com.mycompany.presengo.service.MataKuliahService;
+import com.mycompany.presengo.service.AlertUtil;
+import com.mycompany.presengo.service.DataService;
 import com.mycompany.presengo.service.PresensiService;
-import com.mycompany.presengo.util.AlertUtil;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import javafx.collections.FXCollections;
@@ -40,7 +41,7 @@ public class SesiController {
     @FXML private TableColumn<Presensi, String> kolomKehadiran;
 
     private final PresensiService presensiService = new PresensiService();
-    private final MataKuliahService mataKuliahService = new MataKuliahService();
+    private final DataService dataService = new DataService();
 
     @FXML
     public void initialize() {
@@ -63,7 +64,7 @@ public class SesiController {
                 .addListener((o, lama, sesi) -> muatPresensi(sesi));
 
         try {
-            cbMataKuliah.setItems(mataKuliahService.findAll());
+            cbMataKuliah.setItems(dataService.findAllMataKuliah());
         } catch (SQLException e) {
             AlertUtil.error("Gagal memuat mata kuliah: " + e.getMessage());
         }
@@ -138,12 +139,14 @@ public class SesiController {
             }
             tableSesi.refresh();
             muatPresensi(s);
-            QrSesiWindow.show(s, () -> {
+            QrController.tampilkan(s, () -> {
                 tableSesi.refresh();
                 muatPresensi(tableSesi.getSelectionModel().getSelectedItem());
             });
         } catch (SQLException e) {
             AlertUtil.error("Database error: " + e.getMessage());
+        } catch (IOException e) {
+            AlertUtil.error("Gagal membuka jendela QR: " + e.getMessage());
         }
     }
 
@@ -155,6 +158,7 @@ public class SesiController {
         }
         try {
             presensiService.tutupSesi(s);
+            QrController.tutupJendela(s.getId());
             tableSesi.refresh();
             muatPresensi(s);
         } catch (SQLException e) {
@@ -174,6 +178,7 @@ public class SesiController {
             return;
         }
         try {
+            QrController.tutupJendela(s.getId());
             presensiService.hapusSesi(s);
             muatSesi();
         } catch (SQLException e) {
@@ -187,7 +192,9 @@ public class SesiController {
         if (s == null) {
             return;
         }
-        tablePresensi.getItems().forEach(p -> p.setStatus("Hadir"));
+        for (Presensi p : tablePresensi.getItems()) {
+            p.setStatus("Hadir");
+        }
     }
 
     @FXML
@@ -201,8 +208,13 @@ public class SesiController {
             return;
         }
         try {
-            presensiService.simpanPresensi(s.getId(), tablePresensi.getItems());
-            AlertUtil.info("Presensi berhasil disimpan!");
+            int jumlah = presensiService.simpanPresensi(s.getId(), tablePresensi.getItems());
+            if (jumlah == 0) {
+                AlertUtil.info("Tidak ada perubahan presensi yang perlu disimpan.");
+            } else {
+                AlertUtil.info(jumlah + " data presensi berhasil disimpan!");
+                muatPresensi(s);
+            }
         } catch (SQLException e) {
             AlertUtil.error("Database error: " + e.getMessage());
         }

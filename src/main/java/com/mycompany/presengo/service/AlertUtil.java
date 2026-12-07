@@ -1,6 +1,8 @@
-package com.mycompany.presengo.util;
+package com.mycompany.presengo.service;
 
+import com.mycompany.presengo.model.Validatable;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 
 public final class AlertUtil {
 
@@ -31,8 +33,25 @@ public final class AlertUtil {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message);
         alert.setTitle("Konfirmasi");
         alert.setHeaderText(null);
-        return alert.showAndWait()
-                .filter(b -> b == javafx.scene.control.ButtonType.OK)
-                .isPresent();
+        return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
+    /** Pertanyaan dengan tombol Ya / Tidak. */
+    public static boolean yaTidak(String message) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.YES, ButtonType.NO);
+        alert.setTitle("Konfirmasi");
+        alert.setHeaderText(null);
+        return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
+    }
+
+    /** Memvalidasi objek model secara polimorfik; menampilkan peringatan jika tidak valid. */
+    public static boolean validasi(Validatable model) {
+        try {
+            model.validasi();
+            return true;
+        } catch (IllegalArgumentException e) {
+            warning(e.getMessage());
+            return false;
+        }
     }
 }

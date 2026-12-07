@@ -3,34 +3,43 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<VBox spacing="18" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<VBox spacing="20" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.mycompany.presengo.controller.DashboardController">
 
-    <Label text="Ringkasan" styleClass="section-title"/>
-
-    <HBox spacing="15">
-        <VBox spacing="8" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="Total Mahasiswa" styleClass="card-title"/>
-            <Label fx:id="lblMahasiswa" text="0" styleClass="card-value" style="-fx-text-fill: #2563EB;"/>
+    <!-- Banner sambutan & status server -->
+    <HBox alignment="CENTER_LEFT" spacing="16" styleClass="hero-banner">
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Selamat Datang di PresenGo" style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: white;"/>
+            <Label fx:id="lblTanggal" text="-" style="-fx-text-fill: #CBD5E1; -fx-font-size: 13px;"/>
         </VBox>
-        <VBox spacing="8" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="Mata Kuliah" styleClass="card-title"/>
-            <Label fx:id="lblMataKuliah" text="0" styleClass="card-value" style="-fx-text-fill: #16A34A;"/>
-        </VBox>
-        <VBox spacing="8" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="Sesi Aktif" styleClass="card-title"/>
-            <Label fx:id="lblSesiAktif" text="0" styleClass="card-value" style="-fx-text-fill: #D97706;"/>
-        </VBox>
-        <VBox spacing="8" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-            <Label text="Hadir Hari Ini" styleClass="card-title"/>
-            <Label fx:id="lblHadirHariIni" text="0" styleClass="card-value" style="-fx-text-fill: #7C3AED;"/>
-        </VBox>
+        <Label fx:id="lblStatusServer" text="Server QR: -" styleClass="badge-ok"/>
     </HBox>
 
-    <VBox spacing="10" styleClass="card">
-        <Label text="Informasi PresenGo" styleClass="section-title"/>
-        <Label text="Selamat datang di sistem PresenGo." style="-fx-font-size: 14px; -fx-text-fill: #334155;"/>
-        <Label wrapText="true" style="-fx-text-fill: #64748B;"
-               text="Alur penggunaan: (1) tambahkan Data Mahasiswa, (2) tambahkan Mata Kuliah, (3) buat Sesi Presensi lalu catat kehadiran, (4) lihat rekap pada menu Laporan dan ekspor ke CSV."/>
-    </VBox>
+    <!-- 4 Kartu ringkasan -->
+    <HBox spacing="16">
+        <VBox spacing="6" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+              style="-fx-border-color: #2563EB #E2E8F0 #E2E8F0 #E2E8F0; -fx-border-width: 3 1 1 1;">
+            <Label text="Total Mahasiswa" styleClass="card-title"/>
+            <Label fx:id="lblMahasiswa" text="0" styleClass="card-value" style="-fx-text-fill: #2563EB;"/>
+            <Label text="Mahasiswa terdaftar" styleClass="card-subtitle"/>
+        </VBox>
+        <VBox spacing="6" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+              style="-fx-border-color: #16A34A #E2E8F0 #E2E8F0 #E2E8F0; -fx-border-width: 3 1 1 1;">
+            <Label text="Mata Kuliah" styleClass="card-title"/>
+            <Label fx:id="lblMataKuliah" text="0" styleClass="card-value" style="-fx-text-fill: #16A34A;"/>
+            <Label text="Mata kuliah aktif" styleClass="card-subtitle"/>
+        </VBox>
+        <VBox spacing="6" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+              style="-fx-border-color: #D97706 #E2E8F0 #E2E8F0 #E2E8F0; -fx-border-width: 3 1 1 1;">
+            <Label text="Sesi Aktif" styleClass="card-title"/>
+            <Label fx:id="lblSesiAktif" text="0" styleClass="card-value" style="-fx-text-fill: #D97706;"/>
+            <Label text="Sedang dibuka" styleClass="card-subtitle"/>
+        </VBox>
+        <VBox spacing="6" styleClass="card" HBox.hgrow="ALWAYS" maxWidth="Infinity"
+              style="-fx-border-color: #7C3AED #E2E8F0 #E2E8F0 #E2E8F0; -fx-border-width: 3 1 1 1;">
+            <Label text="Hadir Hari Ini" styleClass="card-title"/>
+            <Label fx:id="lblHadirHariIni" text="0" styleClass="card-value" style="-fx-text-fill: #7C3AED;"/>
+            <Label text="Presensi tercatat" styleClass="card-subtitle"/>
+        </VBox>
+    </HBox>
 </VBox>

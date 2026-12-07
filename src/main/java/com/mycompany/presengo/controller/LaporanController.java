@@ -2,9 +2,9 @@ package com.mycompany.presengo.controller;
 
 import com.mycompany.presengo.model.MataKuliah;
 import com.mycompany.presengo.model.RekapPresensi;
-import com.mycompany.presengo.service.MataKuliahService;
+import com.mycompany.presengo.service.AlertUtil;
+import com.mycompany.presengo.service.DataService;
 import com.mycompany.presengo.service.PresensiService;
-import com.mycompany.presengo.util.AlertUtil;
 import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -44,7 +44,7 @@ public class LaporanController {
         kolomPersen.setCellValueFactory(new PropertyValueFactory<>("persentase"));
 
         try {
-            cbMataKuliah.setItems(new MataKuliahService().findAll());
+            cbMataKuliah.setItems(new DataService().findAllMataKuliah());
         } catch (SQLException e) {
             AlertUtil.error("Gagal memuat mata kuliah: " + e.getMessage());
         }
@@ -79,14 +79,25 @@ public class LaporanController {
             return;
         }
         try (PrintWriter pw = new PrintWriter(file, StandardCharsets.UTF_8)) {
-            pw.println("NIM;Nama;Hadir;Izin;Sakit;Alpa;Total Sesi;Persentase");
+            pw.println("NPM;Nama;Hadir;Izin;Sakit;Alpa;Total Sesi;Persentase");
             for (RekapPresensi r : tableRekap.getItems()) {
-                pw.printf("%s;%s;%d;%d;%d;%d;%d;%s%n", r.getNim(), r.getNama(), r.getHadir(),
-                        r.getIzin(), r.getSakit(), r.getAlpa(), r.getTotalSesi(), r.getPersentase());
+                pw.printf("%s;%s;%d;%d;%d;%d;%d;%s%n",
+                        csv(r.getNim()), csv(r.getNama()), r.getHadir(),
+                        r.getIzin(), r.getSakit(), r.getAlpa(), r.getTotalSesi(), csv(r.getPersentase()));
             }
             AlertUtil.info("Laporan disimpan ke " + file.getAbsolutePath());
         } catch (IOException e) {
             AlertUtil.error("Gagal menyimpan file: " + e.getMessage());
         }
+    }
+
+    private static String csv(String s) {
+        if (s == null) {
+            return "";
+        }
+        if (s.contains(";") || s.contains("\"") || s.contains("\n")) {
+            return "\"" + s.replace("\"", "\"\"") + "\"";
+        }
+        return s;
     }
 }

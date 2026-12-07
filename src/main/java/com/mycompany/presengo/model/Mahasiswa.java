@@ -1,6 +1,6 @@
 package com.mycompany.presengo.model;
 
-public class Mahasiswa extends Pengguna {
+public class Mahasiswa extends Pengguna implements Validatable {
 
     private int id;
     private String programStudi;
@@ -15,10 +15,6 @@ public class Mahasiswa extends Pengguna {
 
     public Mahasiswa(String nama, String nim, String programStudi, int angkatan) {
         this(0, nama, nim, programStudi, angkatan);
-    }
-
-    public Mahasiswa(String nama, String nim) {
-        this(nama, nim, "-", 0);
     }
 
     public int getId() {
@@ -45,11 +41,25 @@ public class Mahasiswa extends Pengguna {
         this.angkatan = angkatan;
     }
 
-    public void tampilkanIdentitas() {
-        System.out.println("Nama: " + getNama());
-        System.out.println("NIM: " + getNim());
-        System.out.println("Program Studi: " + programStudi);
-        System.out.println("Angkatan: " + angkatan);
+    @Override
+    public void validasi() {
+        if (getNama() == null || getNama().isBlank()
+                || getNim() == null || getNim().isBlank()
+                || programStudi == null || programStudi.isBlank()) {
+            throw new IllegalArgumentException("Semua data mahasiswa harus diisi!");
+        }
+        if (!getNim().matches("\\d+")) {
+            throw new IllegalArgumentException("NPM harus berupa angka!");
+        }
+        if (getNama().matches(".*\\d.*")) {
+            throw new IllegalArgumentException("Nama mahasiswa tidak boleh mengandung angka!");
+        }
+        if (programStudi.matches(".*\\d.*")) {
+            throw new IllegalArgumentException("Program studi tidak boleh mengandung angka!");
+        }
+        if (angkatan <= 0) {
+            throw new IllegalArgumentException("Angkatan harus lebih dari 0!");
+        }
     }
 
     @Override

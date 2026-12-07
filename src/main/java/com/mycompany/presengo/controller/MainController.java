@@ -1,7 +1,7 @@
 package com.mycompany.presengo.controller;
 
 import com.mycompany.presengo.app.App;
-import com.mycompany.presengo.util.AlertUtil;
+import com.mycompany.presengo.service.AlertUtil;
 import java.io.IOException;
 import java.util.List;
 import javafx.fxml.FXML;

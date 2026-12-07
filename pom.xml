@@ -20,6 +20,16 @@
             <artifactId>javafx-fxml</artifactId>
             <version>21.0.9</version>
         </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>8.4.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
@@ -36,7 +46,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.mycompany.presengo/com.mycompany.presengo.app.App</mainClass>
+                    <mainClass>com.mycompany.presengo.app.App</mainClass>
                 </configuration>
                 <executions>
                     <execution>

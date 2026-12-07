@@ -45,11 +45,10 @@
     <!-- Kanan: pencatatan presensi -->
     <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS" prefWidth="420">
         <Label fx:id="lblSesiDipilih" text="Pilih sesi untuk mencatat presensi" styleClass="section-title" wrapText="true"/>
-        <Label text="Mahasiswa yang scan QR otomatis tercatat Hadir. Admin dapat mengoreksi (Izin/Sakit) dengan klik dua kali kolom Kehadiran." wrapText="true" style="-fx-text-fill: #64748B;"/>
         <TableView fx:id="tablePresensi" VBox.vgrow="ALWAYS">
             <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
             <columns>
-                <TableColumn fx:id="kolomNim" text="NIM" editable="false"/>
+                <TableColumn fx:id="kolomNim" text="NPM" editable="false"/>
                 <TableColumn fx:id="kolomNama" text="Nama" editable="false"/>
                 <TableColumn fx:id="kolomKehadiran" text="Kehadiran"/>
             </columns>

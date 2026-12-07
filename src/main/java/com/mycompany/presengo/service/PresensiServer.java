@@ -1,30 +1,33 @@
-package com.mycompany.presengo.server;
+package com.mycompany.presengo.service;
 
-import com.mycompany.presengo.service.PresensiService;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
  * Server HTTP kecil di dalam aplikasi admin. Mahasiswa memindai QR yang berisi
- * URL ke server ini, lalu mengisi NIM untuk presensi.
+ * URL ke server ini, lalu mengisi NPM untuk presensi.
  */
 public final class PresensiServer {
 
     public static final int PORT = 8080;
 
     private static HttpServer server;
+    private static ExecutorService executor;
     private static final PresensiService service = new PresensiService();
 
     private PresensiServer() {
@@ -36,7 +39,8 @@ public final class PresensiServer {
         }
         server = HttpServer.create(new InetSocketAddress("0.0.0.0", PORT), 0);
         server.createContext("/presensi", PresensiServer::handle);
-        server.setExecutor(Executors.newFixedThreadPool(8));
+        executor = Executors.newFixedThreadPool(8);
+        server.setExecutor(executor);
         server.start();
     }
 
@@ -45,27 +49,36 @@ public final class PresensiServer {
             server.stop(0);
             server = null;
         }
+        if (executor != null) {
+            executor.shutdownNow();
+            executor = null;
+        }
     }
 
-    public static boolean isRunning() {
+    public static synchronized boolean isRunning() {
         return server != null;
     }
 
-    /** URL yang dimasukkan ke dalam QR code. */
-    public static String urlFor(String token) {
-        return "http://" + getLanIp() + ":" + PORT + "/presensi?token=" + token;
+    /** URL lengkap untuk dimasukkan ke dalam QR Code. */
+    public static String urlFor(String ip, String token) {
+        return "http://" + ip + ":" + PORT + "/presensi?token=" + token;
     }
 
-    /** Mencari alamat IPv4 jaringan lokal (WiFi/LAN) komputer admin. */
-    public static String getLanIp() {
+    /** Mencari IPv4 jaringan lokal (WiFi/LAN) utama komputer, atau "localhost" jika offline. */
+    public static String getIpLokal() {
+        try (DatagramSocket s = new DatagramSocket()) {
+            s.connect(InetAddress.getByName("8.8.8.8"), 80);
+            InetAddress a = s.getLocalAddress();
+            if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
+                return a.getHostAddress();
+            }
+        } catch (IOException ignored) {
+        }
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!ni.isUp() || ni.isLoopback() || ni.isVirtual()) {
-                    continue;
-                }
                 String n = ni.getDisplayName().toLowerCase();
-                if (n.contains("virtual") || n.contains("vmware") || n.contains("vbox")
-                        || n.contains("hyper-v") || n.contains("wsl")) {
+                if (!ni.isUp() || ni.isLoopback() || n.contains("vmware") || n.contains("virtualbox")
+                        || n.contains("vbox") || n.contains("hyper-v") || n.contains("wsl")) {
                     continue;
                 }
                 for (InetAddress a : Collections.list(ni.getInetAddresses())) {
@@ -74,47 +87,39 @@ public final class PresensiServer {
                     }
                 }
             }
-            return InetAddress.getLocalHost().getHostAddress();
-        } catch (IOException e) {
-            return "localhost";
+        } catch (IOException ignored) {
         }
+        return "localhost";
     }
 
     // ===================== HANDLER =====================
 
     private static void handle(HttpExchange ex) throws IOException {
+        String html;
         try {
             if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
-                String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-                Map<String, String> f = parse(body);
-                String token = f.getOrDefault("token", "");
-                String nim = f.getOrDefault("nim", "").trim();
-                if (nim.isEmpty()) {
-                    send(ex, formPage(token, "NIM wajib diisi.", false));
-                    return;
-                }
-                try {
-                    String nama = service.presensiViaQr(token, nim);
-                    send(ex, resultPage(true, "Presensi berhasil!",
-                            esc(nama) + " (" + esc(nim) + ") tercatat <b>HADIR</b>."));
-                } catch (IllegalArgumentException e) {
-                    send(ex, formPage(token, e.getMessage(), false));
-                }
+                html = prosesPresensi(ex);
             } else {
-                Map<String, String> q = parse(ex.getRequestURI().getRawQuery());
-                send(ex, formPage(q.getOrDefault("token", ""), null, false));
+                Map<String, String> query = parse(ex.getRequestURI().getRawQuery());
+                html = tampilkanForm(query.getOrDefault("token", ""), null);
             }
-        } catch (Exception e) {
+        } catch (SQLException e) {
             e.printStackTrace();
-            send(ex, resultPage(false, "Terjadi kesalahan", esc(e.getMessage())));
+            html = resultPage(false, "Terjadi kesalahan penyimpanan data",
+                    "Presensi belum tercatat. Silakan coba lagi atau hubungi dosen.");
+        } catch (RuntimeException e) {
+            e.printStackTrace();
+            html = resultPage(false, "Terjadi kesalahan server", "Silakan coba lagi.");
         }
+        send(ex, html);
     }
 
-    private static String formPage(String token, String error, boolean unused) throws Exception {
-        String info = service.infoSesiByToken(token);
-        if (info == null) {
-            return resultPage(false, "QR tidak berlaku",
-                    "Sesi presensi tidak ditemukan atau sudah ditutup oleh admin.");
+    private static String tampilkanForm(String token, String error) throws SQLException {
+        String info;
+        try {
+            info = service.infoSesi(token);
+        } catch (PresensiException e) {
+            return resultPage(false, "QR tidak berlaku", esc(e.getMessage()));
         }
         String err = error == null ? "" : "<div class='err'>" + esc(error) + "</div>";
         return page("""
@@ -123,11 +128,33 @@ public final class PresensiServer {
             %s
             <form method='post' action='/presensi'>
               <input type='hidden' name='token' value='%s'>
-              <input name='nim' placeholder='Masukkan NIM' inputmode='numeric' autofocus required>
+              <input name='nim' placeholder='Masukkan NPM' inputmode='numeric' pattern='[0-9]+' autofocus required>
               <button type='submit'>Hadir</button>
             </form>
             """.formatted(esc(info), err, esc(token)));
     }
+
+    private static String prosesPresensi(HttpExchange ex) throws IOException, SQLException {
+        String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+        Map<String, String> form = parse(body);
+        String token = form.getOrDefault("token", "");
+        String nim = form.getOrDefault("nim", "").trim();
+        if (nim.isEmpty()) {
+            return tampilkanForm(token, "NPM wajib diisi.");
+        }
+        if (!nim.matches("\\d+")) {
+            return tampilkanForm(token, "NPM harus berupa angka.");
+        }
+        try {
+            String nama = service.presensiViaQr(token, nim);
+            return resultPage(true, "Presensi berhasil!",
+                    esc(nama) + " (" + esc(nim) + ") tercatat <b>HADIR</b>.");
+        } catch (PresensiException e) {
+            return tampilkanForm(token, e.getMessage());
+        }
+    }
+
+    // ===================== HTML =====================
 
     private static String resultPage(boolean ok, String title, String msg) {
         return page("<div class='icon'>" + (ok ? "&#10004;" : "&#10006;") + "</div>"
@@ -157,6 +184,7 @@ public final class PresensiServer {
     private static void send(HttpExchange ex, String html) throws IOException {
         byte[] b = html.getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+        ex.getResponseHeaders().set("Cache-Control", "no-store");
         ex.sendResponseHeaders(200, b.length);
         try (OutputStream os = ex.getResponseBody()) {
             os.write(b);

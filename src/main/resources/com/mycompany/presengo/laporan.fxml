@@ -16,7 +16,7 @@
     <TableView fx:id="tableRekap" VBox.vgrow="ALWAYS">
         <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
         <columns>
-            <TableColumn fx:id="kolomNim" text="NIM"/>
+            <TableColumn fx:id="kolomNim" text="NPM"/>
             <TableColumn fx:id="kolomNama" text="Nama"/>
             <TableColumn fx:id="kolomHadir" text="Hadir"/>
             <TableColumn fx:id="kolomIzin" text="Izin"/>

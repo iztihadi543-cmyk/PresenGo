@@ -1,7 +1,7 @@
 package com.mycompany.presengo.app;
 
-import com.mycompany.presengo.server.PresensiServer;
-import com.mycompany.presengo.util.DatabaseConnection;
+import com.mycompany.presengo.service.DatabaseConnection;
+import com.mycompany.presengo.service.PresensiServer;
 import java.io.IOException;
 import java.sql.SQLException;
 import javafx.application.Application;

@@ -1,8 +1,8 @@
 package com.mycompany.presengo.controller;
 
 import com.mycompany.presengo.model.MataKuliah;
-import com.mycompany.presengo.service.MataKuliahService;
-import com.mycompany.presengo.util.AlertUtil;
+import com.mycompany.presengo.service.AlertUtil;
+import com.mycompany.presengo.service.DataService;
 import java.sql.SQLException;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
@@ -22,7 +22,7 @@ public class MataKuliahController {
     @FXML private TableColumn<MataKuliah, Integer> kolomSks;
     @FXML private TableColumn<MataKuliah, String> kolomDosen;
 
-    private final MataKuliahService service = new MataKuliahService();
+    private final DataService service = new DataService();
 
     @FXML
     public void initialize() {
@@ -44,7 +44,7 @@ public class MataKuliahController {
 
     private void muat() {
         try {
-            tableMataKuliah.setItems(service.findAll());
+            tableMataKuliah.setItems(service.findAllMataKuliah());
         } catch (SQLException e) {
             AlertUtil.error("Gagal memuat mata kuliah: " + e.getMessage());
         }
@@ -55,21 +55,17 @@ public class MataKuliahController {
         String nama = txtNama.getText().trim();
         String sksText = txtSks.getText().trim();
         String dosen = txtDosen.getText().trim();
-        if (kode.isEmpty() || nama.isEmpty() || sksText.isEmpty() || dosen.isEmpty()) {
-            AlertUtil.warning("Semua data harus diisi!");
-            return null;
-        }
+
+        int sks;
         try {
-            int sks = Integer.parseInt(sksText);
-            if (sks <= 0 || sks > 6) {
-                AlertUtil.warning("SKS harus antara 1 - 6!");
-                return null;
-            }
-            return new MataKuliah(id, kode, nama, sks, dosen);
+            sks = sksText.isEmpty() ? 0 : Integer.parseInt(sksText);
         } catch (NumberFormatException e) {
             AlertUtil.error("SKS harus berupa angka!");
             return null;
         }
+
+        MataKuliah mk = new MataKuliah(id, kode, nama, sks, dosen);
+        return AlertUtil.validasi(mk) ? mk : null;
     }
 
     @FXML
@@ -79,7 +75,7 @@ public class MataKuliahController {
             return;
         }
         try {
-            service.tambah(mk);
+            service.tambahMataKuliah(mk);
             AlertUtil.info("Mata kuliah berhasil ditambahkan!");
             bersihkan();
             muat();
@@ -102,7 +98,7 @@ public class MataKuliahController {
             return;
         }
         try {
-            service.ubah(mk);
+            service.ubahMataKuliah(mk);
             AlertUtil.info("Mata kuliah berhasil diperbarui!");
             bersihkan();
             muat();
@@ -124,7 +120,7 @@ public class MataKuliahController {
             return;
         }
         try {
-            service.hapus(mk);
+            service.hapusMataKuliah(mk);
             AlertUtil.info("Mata kuliah berhasil dihapus!");
             bersihkan();
             muat();

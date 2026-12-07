@@ -1,7 +1,9 @@
-package com.mycompany.presengo.util;
+package com.mycompany.presengo.service;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -18,13 +20,24 @@ public final class DatabaseConnection {
 
     private static final String URL = "jdbc:mysql://" + HOST + ":" + PORT + "/" + DATABASE
             + "?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true"
-            + "&serverTimezone=Asia/Jakarta&characterEncoding=UTF-8";
+            + "&serverTimezone=Asia/Jakarta&characterEncoding=UTF-8"
+            // batas waktu agar aplikasi tidak freeze lama jika MySQL mati
+            + "&connectTimeout=3000&socketTimeout=10000";
 
     private DatabaseConnection() {
     }
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+
+    /** Menjalankan query SELECT COUNT(*) dan mengembalikan hasilnya. */
+    public static int hitung(String sql) throws SQLException {
+        try (Connection c = getConnection();
+             PreparedStatement ps = c.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
     }
 
     /** Membuat tabel jika belum ada. */

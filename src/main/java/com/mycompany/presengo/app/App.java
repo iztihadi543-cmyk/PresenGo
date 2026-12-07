@@ -1,7 +1,7 @@
 package com.mycompany.presengo.app;
 
 import com.mycompany.presengo.service.DatabaseConnection;
-import com.mycompany.presengo.service.PresensiServer;
+import com.mycompany.presengo.service.QrService;
 import java.io.IOException;
 import java.sql.SQLException;
 import javafx.application.Application;
@@ -31,17 +31,6 @@ public class App extends Application {
             return;
         }
 
-        try {
-            PresensiServer.start();
-        } catch (IOException e) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Server Presensi");
-            alert.setHeaderText("Server presensi QR gagal dijalankan di port " + PresensiServer.PORT);
-            alert.setContentText("Presensi via scan QR tidak tersedia. Pastikan port tidak dipakai aplikasi lain.\n\n"
-                    + e.getMessage());
-            alert.showAndWait();
-        }
-
         scene = new Scene(loadFXML("main"), 1150, 720);
         scene.getStylesheets().add(
                 App.class.getResource("/com/mycompany/presengo/style.css").toExternalForm());
@@ -54,7 +43,7 @@ public class App extends Application {
 
     @Override
     public void stop() {
-        PresensiServer.stop();
+        QrService.hentikanServer();
     }
 
     public static Parent loadFXML(String fxml) throws IOException {

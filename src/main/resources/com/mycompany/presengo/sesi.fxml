@@ -15,13 +15,13 @@
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
             <Label text="Mata Kuliah" GridPane.rowIndex="0"/>
-            <ComboBox fx:id="cbMataKuliah" maxWidth="Infinity" promptText="Pilih mata kuliah" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+            <ComboBox fx:id="cbMataKuliah" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
             <Label text="Pertemuan" GridPane.rowIndex="1"/>
-            <TextField fx:id="txtPertemuan" promptText="Contoh: 1" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <TextField fx:id="txtPertemuan" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
             <Label text="Tanggal" GridPane.rowIndex="2"/>
             <DatePicker fx:id="dpTanggal" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
             <Label text="Topik" GridPane.rowIndex="3"/>
-            <TextField fx:id="txtTopik" promptText="Materi perkuliahan" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+            <TextField fx:id="txtTopik" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
         </GridPane>
         <HBox spacing="8">
             <Button text="Buat Sesi" onAction="#buatSesi" styleClass="btn-primary"/>
@@ -54,10 +54,5 @@
             </columns>
             <placeholder><Label text="Tidak ada data"/></placeholder>
         </TableView>
-        <HBox spacing="8">
-            <Button text="Muat Ulang" onAction="#refreshPresensi" styleClass="btn-secondary"/>
-            <Button text="Tandai Semua Hadir" onAction="#semuaHadir" styleClass="btn-secondary"/>
-            <Button text="Simpan Presensi" onAction="#simpanPresensi" styleClass="btn-success"/>
-        </HBox>
     </VBox>
 </HBox>

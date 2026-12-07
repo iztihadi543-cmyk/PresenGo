@@ -10,6 +10,7 @@ import com.mycompany.presengo.service.QrService;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
@@ -65,7 +66,21 @@ public class SesiController {
         kolomKehadiran.setCellValueFactory(c -> c.getValue().statusProperty());
         kolomKehadiran.setCellFactory(
                 ComboBoxTableCell.forTableColumn(FXCollections.observableArrayList(Presensi.STATUS)));
+        kolomKehadiran.setOnEditCommit(e -> {
+            SesiPresensi s = tableSesi.getSelectionModel().getSelectedItem();
+            if (s == null) return;
+            Presensi p = e.getRowValue();
+            p.setStatus(e.getNewValue());
+            try {
+                presensiService.simpanStatus(s.getId(), p.getMahasiswa().getId(), e.getNewValue());
+            } catch (SQLException ex) {
+                AlertUtil.error("Gagal menyimpan presensi: " + ex.getMessage());
+            }
+        });
         tablePresensi.setEditable(true);
+
+        QrService.setOnPresensiMasuk(() -> Platform.runLater(() ->
+                muatPresensi(tableSesi.getSelectionModel().getSelectedItem())));
 
         tableSesi.getSelectionModel().selectedItemProperty()
                 .addListener((o, lama, sesi) -> muatPresensi(sesi));
@@ -179,11 +194,6 @@ public class SesiController {
     }
 
     @FXML
-    private void refreshPresensi() {
-        muatPresensi(tableSesi.getSelectionModel().getSelectedItem());
-    }
-
-    @FXML
     private void hapusSesi() {
         SesiPresensi s = sesiTerpilih();
         if (s == null || !AlertUtil.confirm("Hapus sesi ini beserta data presensinya?")) {
@@ -192,40 +202,6 @@ public class SesiController {
         try {
             presensiService.hapusSesi(s);
             muatSesi();
-        } catch (SQLException e) {
-            AlertUtil.error("Database error: " + e.getMessage());
-        }
-    }
-
-    @FXML
-    private void semuaHadir() {
-        SesiPresensi s = sesiTerpilih();
-        if (s == null) {
-            return;
-        }
-        for (Presensi p : tablePresensi.getItems()) {
-            p.setStatus("Hadir");
-        }
-    }
-
-    @FXML
-    private void simpanPresensi() {
-        SesiPresensi s = sesiTerpilih();
-        if (s == null) {
-            return;
-        }
-        if (tablePresensi.getItems().isEmpty()) {
-            AlertUtil.warning("Belum ada data mahasiswa.");
-            return;
-        }
-        try {
-            int jumlah = presensiService.simpanPresensi(s.getId(), tablePresensi.getItems());
-            if (jumlah == 0) {
-                AlertUtil.info("Tidak ada perubahan presensi yang perlu disimpan.");
-            } else {
-                AlertUtil.info(jumlah + " data presensi berhasil disimpan!");
-                muatPresensi(s);
-            }
         } catch (SQLException e) {
             AlertUtil.error("Database error: " + e.getMessage());
         }

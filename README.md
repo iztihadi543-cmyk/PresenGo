@@ -66,7 +66,7 @@ PresenGo/
 ## Fitur
 
 - Sesi & Presensi: buat/buka/tutup/hapus sesi, tampilkan QR sederhana, dan catat kehadiran mahasiswa (Hadir/Izin/Sakit/Alpa)
-- CRUD Data Mahasiswa (dengan pencarian)
+- CRUD Data Mahasiswa
 - CRUD Mata Kuliah
 
 ## Database (Laragon / MySQL)

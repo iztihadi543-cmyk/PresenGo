@@ -4,10 +4,6 @@ import com.mycompany.presengo.model.Mahasiswa;
 import com.mycompany.presengo.service.AlertUtil;
 import com.mycompany.presengo.service.DataService;
 import java.sql.SQLException;
-import java.util.Locale;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -20,7 +16,6 @@ public class MahasiswaController {
     @FXML private TextField txtNim;
     @FXML private TextField txtProgramStudi;
     @FXML private TextField txtAngkatan;
-    @FXML private TextField txtCari;
     @FXML private TableView<Mahasiswa> tableMahasiswa;
     @FXML private TableColumn<Mahasiswa, String> kolomNama;
     @FXML private TableColumn<Mahasiswa, String> kolomNim;
@@ -28,7 +23,6 @@ public class MahasiswaController {
     @FXML private TableColumn<Mahasiswa, Integer> kolomAngkatan;
 
     private final DataService dataService = new DataService();
-    private final ObservableList<Mahasiswa> daftarMahasiswa = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
@@ -36,18 +30,6 @@ public class MahasiswaController {
         kolomNim.setCellValueFactory(new PropertyValueFactory<>("nim"));
         kolomProgramStudi.setCellValueFactory(new PropertyValueFactory<>("programStudi"));
         kolomAngkatan.setCellValueFactory(new PropertyValueFactory<>("angkatan"));
-
-        FilteredList<Mahasiswa> dataTersaring = new FilteredList<>(daftarMahasiswa, d -> true);
-        txtCari.textProperty().addListener((obs, lama, baru) ->
-                dataTersaring.setPredicate(m -> {
-                    if (baru == null || baru.isBlank()) {
-                        return true;
-                    }
-                    String k = baru.toLowerCase(Locale.ROOT);
-                    return m.getNama().toLowerCase(Locale.ROOT).contains(k)
-                            || m.getNim().toLowerCase(Locale.ROOT).contains(k);
-                }));
-        tableMahasiswa.setItems(dataTersaring);
 
         tableMahasiswa.getSelectionModel().selectedItemProperty().addListener((obs, lama, baru) -> {
             if (baru != null) {
@@ -63,7 +45,7 @@ public class MahasiswaController {
 
     private void muatData() {
         try {
-            daftarMahasiswa.setAll(dataService.findAllMahasiswa());
+            tableMahasiswa.setItems(dataService.findAllMahasiswa());
         } catch (SQLException e) {
             AlertUtil.error("Gagal memuat data mahasiswa: " + e.getMessage());
         }
@@ -97,7 +79,6 @@ public class MahasiswaController {
         try {
             dataService.tambahMahasiswa(m);
             AlertUtil.info("Data mahasiswa berhasil ditambahkan!");
-            bersihkanForm();
             muatData();
         } catch (IllegalArgumentException e) {
             AlertUtil.warning(e.getMessage());
@@ -120,7 +101,6 @@ public class MahasiswaController {
         try {
             dataService.ubahMahasiswa(baru);
             AlertUtil.info("Data mahasiswa berhasil diperbarui!");
-            bersihkanForm();
             muatData();
         } catch (IllegalArgumentException e) {
             AlertUtil.warning(e.getMessage());
@@ -142,18 +122,9 @@ public class MahasiswaController {
         try {
             dataService.hapusMahasiswa(m);
             AlertUtil.info("Data mahasiswa berhasil dihapus!");
-            bersihkanForm();
             muatData();
         } catch (SQLException e) {
             AlertUtil.error("Database error: " + e.getMessage());
         }
-    }
-
-    private void bersihkanForm() {
-        txtNama.clear();
-        txtNim.clear();
-        txtProgramStudi.clear();
-        txtAngkatan.clear();
-        tableMahasiswa.getSelectionModel().clearSelection();
     }
 }

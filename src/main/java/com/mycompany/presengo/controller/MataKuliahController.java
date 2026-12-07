@@ -77,7 +77,6 @@ public class MataKuliahController {
         try {
             service.tambahMataKuliah(mk);
             AlertUtil.info("Mata kuliah berhasil ditambahkan!");
-            bersihkan();
             muat();
         } catch (IllegalArgumentException e) {
             AlertUtil.warning(e.getMessage());
@@ -100,7 +99,6 @@ public class MataKuliahController {
         try {
             service.ubahMataKuliah(mk);
             AlertUtil.info("Mata kuliah berhasil diperbarui!");
-            bersihkan();
             muat();
         } catch (IllegalArgumentException e) {
             AlertUtil.warning(e.getMessage());
@@ -122,18 +120,9 @@ public class MataKuliahController {
         try {
             service.hapusMataKuliah(mk);
             AlertUtil.info("Mata kuliah berhasil dihapus!");
-            bersihkan();
             muat();
         } catch (SQLException e) {
             AlertUtil.error("Database error: " + e.getMessage());
         }
-    }
-
-    private void bersihkan() {
-        txtKode.clear();
-        txtNama.clear();
-        txtSks.clear();
-        txtDosen.clear();
-        tableMataKuliah.getSelectionModel().clearSelection();
     }
 }

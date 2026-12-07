@@ -22,9 +22,14 @@ public final class QrService {
 
     public static final int PORT = 8080;
     private static HttpServer server;
+    private static Runnable onPresensiMasuk;
     private static final PresensiService presensiService = new PresensiService();
 
     private QrService() {}
+
+    public static void setOnPresensiMasuk(Runnable aksi) {
+        onPresensiMasuk = aksi;
+    }
 
     public static void mulaiServer() throws IOException {
         if (server == null) {
@@ -74,6 +79,7 @@ public final class QrService {
             String nim = param(body, "nim").trim();
             try {
                 String nama = presensiService.catatHadirByNim(Integer.parseInt(sesi), nim);
+                if (onPresensiMasuk != null) onPresensiMasuk.run();
                 html = "<h2>Presensi Berhasil</h2><p>Halo <b>" + nama + "</b>, kehadiran tercatat.</p>";
             } catch (Exception e) {
                 html = form(sesi, e.getMessage());

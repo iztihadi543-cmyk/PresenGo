@@ -14,13 +14,13 @@
             <ColumnConstraints hgrow="ALWAYS"/>
         </columnConstraints>
         <Label text="Kode" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <TextField fx:id="txtKode" promptText="Contoh: IF201" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <TextField fx:id="txtKode" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
         <Label text="Nama MK" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
-        <TextField fx:id="txtNama" promptText="Pemrograman Berorientasi Objek" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+        <TextField fx:id="txtNama" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
         <Label text="SKS" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <TextField fx:id="txtSks" promptText="1 - 6" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <TextField fx:id="txtSks" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
         <Label text="Dosen" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
-        <TextField fx:id="txtDosen" promptText="Nama dosen pengampu" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+        <TextField fx:id="txtDosen" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
     </GridPane>
 
     <HBox spacing="10">

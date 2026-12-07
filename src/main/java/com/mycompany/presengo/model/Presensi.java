@@ -11,14 +11,9 @@ public class Presensi {
     private final Mahasiswa mahasiswa;
     private final StringProperty status;
 
-    // true jika status diubah admin di tabel; hanya baris ini yang disimpan ke database
-    private boolean diubah;
-
     public Presensi(Mahasiswa mahasiswa, String status) {
         this.mahasiswa = mahasiswa;
         this.status = new SimpleStringProperty(status);
-        // ComboBox di tabel mengubah property secara langsung, jadi perubahan dipantau di sini
-        this.status.addListener((obs, lama, baru) -> diubah = true);
     }
 
     public Mahasiswa getMahasiswa() {
@@ -43,9 +38,5 @@ public class Presensi {
 
     public StringProperty statusProperty() {
         return status;
-    }
-
-    public boolean isDiubah() {
-        return diubah;
     }
 }

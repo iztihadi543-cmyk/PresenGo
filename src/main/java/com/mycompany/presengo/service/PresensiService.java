@@ -9,7 +9,6 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 
@@ -138,34 +137,16 @@ public class PresensiService {
         return list;
     }
 
-    /**
-     * Menyimpan perubahan presensi ke database.
-     * @return jumlah baris yang disimpan
-     */
-    public int simpanPresensi(int sesiId, List<Presensi> data) throws SQLException {
+    /** Menyimpan perubahan status kehadiran satu mahasiswa ke database. */
+    public void simpanStatus(int sesiId, int mahasiswaId, String status) throws SQLException {
         String sql = "INSERT INTO presensi (sesi_id, mahasiswa_id, status) VALUES (?,?,?) "
                 + "ON DUPLICATE KEY UPDATE status = VALUES(status), waktu = CURRENT_TIMESTAMP";
-        int jumlah = 0;
-        try (Connection c = DatabaseConnection.getConnection()) {
-            c.setAutoCommit(false);
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                for (Presensi p : data) {
-                    if (!p.isDiubah()) {
-                        continue;
-                    }
-                    ps.setInt(1, sesiId);
-                    ps.setInt(2, p.getMahasiswa().getId());
-                    ps.setString(3, p.getStatus());
-                    ps.addBatch();
-                    jumlah++;
-                }
-                ps.executeBatch();
-                c.commit();
-            } catch (SQLException e) {
-                c.rollback();
-                throw e;
-            }
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, sesiId);
+            ps.setInt(2, mahasiswaId);
+            ps.setString(3, status);
+            ps.executeUpdate();
         }
-        return jumlah;
     }
 }

@@ -25,7 +25,6 @@ CREATE TABLE IF NOT EXISTS sesi_presensi (
     tanggal DATE NOT NULL,
     topik VARCHAR(200),
     status VARCHAR(10) NOT NULL DEFAULT 'DIBUKA',
-    token VARCHAR(64) NULL,
     FOREIGN KEY (mata_kuliah_id) REFERENCES mata_kuliah(id) ON DELETE CASCADE
 );
 

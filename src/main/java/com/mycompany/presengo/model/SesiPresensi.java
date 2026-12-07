@@ -19,7 +19,6 @@ public class SesiPresensi {
     private LocalDate tanggal;
     private String topik;
     private String status;
-    private String token;
 
     // Constructor
     public SesiPresensi(
@@ -28,8 +27,7 @@ public class SesiPresensi {
             int pertemuan,
             LocalDate tanggal,
             String topik,
-            String status,
-            String token
+            String status
     ) {
         this.id = id;
         this.mataKuliah = mataKuliah;
@@ -37,7 +35,6 @@ public class SesiPresensi {
         this.tanggal = tanggal;
         this.topik = topik;
         this.status = status;
-        this.token = token;
     }
 
     // Getter
@@ -69,17 +66,9 @@ public class SesiPresensi {
         return status;
     }
 
-    public String getToken() {
-        return token;
-    }
-
     // Setter
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public void setToken(String token) {
-        this.token = token;
     }
 
     // Memeriksa apakah sesi sedang dibuka

@@ -6,11 +6,15 @@ import com.mycompany.presengo.model.SesiPresensi;
 import com.mycompany.presengo.service.AlertUtil;
 import com.mycompany.presengo.service.DataService;
 import com.mycompany.presengo.service.PresensiService;
+import com.mycompany.presengo.service.QrService;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
@@ -19,6 +23,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.ComboBoxTableCell;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 public class SesiController {
 
@@ -128,25 +135,31 @@ public class SesiController {
     }
 
     @FXML
-    private void bukaSesiQr() {
+    private void tampilkanQr() {
         SesiPresensi s = sesiTerpilih();
-        if (s == null) {
-            return;
-        }
+        if (s == null) return;
         try {
-            if (!s.isDibuka() || s.getToken() == null) {
+            if (!s.isDibuka()) {
                 presensiService.bukaSesi(s);
-            }
-            tableSesi.refresh();
-            muatPresensi(s);
-            QrController.tampilkan(s, () -> {
                 tableSesi.refresh();
-                muatPresensi(tableSesi.getSelectionModel().getSelectedItem());
-            });
-        } catch (SQLException e) {
-            AlertUtil.error("Database error: " + e.getMessage());
-        } catch (IOException e) {
-            AlertUtil.error("Gagal membuka jendela QR: " + e.getMessage());
+                muatPresensi(s);
+            }
+            QrService.mulaiServer();
+            String url = QrService.getUrl(s.getId());
+
+            VBox root = new VBox(10,
+                    new Label(s.toString()),
+                    new ImageView(QrService.buatGambarQr(url, 260)),
+                    new Label(url));
+            root.setAlignment(Pos.CENTER);
+            root.setPadding(new Insets(16));
+
+            Stage popup = new Stage();
+            popup.setTitle("QR Presensi");
+            popup.setScene(new Scene(root));
+            popup.show();
+        } catch (SQLException | IOException e) {
+            AlertUtil.error("Gagal menampilkan QR: " + e.getMessage());
         }
     }
 
@@ -158,7 +171,6 @@ public class SesiController {
         }
         try {
             presensiService.tutupSesi(s);
-            QrController.tutupJendela(s.getId());
             tableSesi.refresh();
             muatPresensi(s);
         } catch (SQLException e) {
@@ -178,7 +190,6 @@ public class SesiController {
             return;
         }
         try {
-            QrController.tutupJendela(s.getId());
             presensiService.hapusSesi(s);
             muatSesi();
         } catch (SQLException e) {

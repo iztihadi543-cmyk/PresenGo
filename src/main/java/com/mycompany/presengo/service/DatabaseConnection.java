@@ -2,8 +2,6 @@ package com.mycompany.presengo.service;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
@@ -29,15 +27,6 @@ public final class DatabaseConnection {
 
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
-    }
-
-    /** Menjalankan query SELECT COUNT(*) dan mengembalikan hasilnya. */
-    public static int hitung(String sql) throws SQLException {
-        try (Connection c = getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? rs.getInt(1) : 0;
-        }
     }
 
     /** Membuat tabel jika belum ada. */
@@ -80,12 +69,6 @@ public final class DatabaseConnection {
                     FOREIGN KEY (sesi_id) REFERENCES sesi_presensi(id) ON DELETE CASCADE,
                     FOREIGN KEY (mahasiswa_id) REFERENCES mahasiswa(id) ON DELETE CASCADE
                 )""");
-            // Kolom token QR (untuk database lama yang belum memilikinya)
-            try {
-                st.executeUpdate("ALTER TABLE sesi_presensi ADD COLUMN token VARCHAR(64) NULL");
-            } catch (SQLException ignored) {
-                // kolom sudah ada
-            }
         }
     }
 }

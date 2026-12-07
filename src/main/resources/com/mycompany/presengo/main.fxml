@@ -4,41 +4,23 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane style="-fx-background-color: #F1F5F9;"
-            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.mycompany.presengo.controller.MainController">
 
     <left>
-        <VBox prefWidth="230.0" spacing="8.0" styleClass="sidebar">
-            <padding><Insets top="26" right="16" bottom="20" left="16"/></padding>
-            <Label text="PresenGo" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: white;"/>
-            <Label text="Sistem Presensi Digital" style="-fx-text-fill: #94A3B8; -fx-font-size: 11.5px;"/>
+        <VBox prefWidth="200" spacing="8" styleClass="sidebar">
+            <padding><Insets top="20" right="14" bottom="20" left="14"/></padding>
+            <Label text="PresenGo" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: white;"/>
             <Separator style="-fx-opacity: 0.2;"/>
-            <Label text="MENU UTAMA" style="-fx-text-fill: #64748B; -fx-font-size: 10.5px; -fx-font-weight: bold;">
-                <padding><Insets top="6" bottom="2"/></padding>
-            </Label>
-            <Button fx:id="btnDashboard" text="Dashboard" onAction="#showDashboard" maxWidth="Infinity" styleClass="menu-button"/>
+            <Button fx:id="btnSesi" text="Sesi &amp; Presensi" onAction="#showSessions" maxWidth="Infinity" styleClass="menu-button"/>
             <Button fx:id="btnMahasiswa" text="Data Mahasiswa" onAction="#showStudents" maxWidth="Infinity" styleClass="menu-button"/>
             <Button fx:id="btnMataKuliah" text="Mata Kuliah" onAction="#showCourses" maxWidth="Infinity" styleClass="menu-button"/>
-            <Button fx:id="btnSesi" text="Sesi Presensi" onAction="#showSessions" maxWidth="Infinity" styleClass="menu-button"/>
-            <Button fx:id="btnLaporan" text="Laporan" onAction="#showReports" maxWidth="Infinity" styleClass="menu-button"/>
-            <Region VBox.vgrow="ALWAYS"/>
-            <Separator style="-fx-opacity: 0.2;"/>
-            <Label text="PresenGo v1.0" style="-fx-text-fill: #64748B; -fx-font-size: 11px;"/>
         </VBox>
     </left>
 
-    <top>
-        <VBox spacing="2" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
-            <padding><Insets top="16" right="26" bottom="14" left="26"/></padding>
-            <Label fx:id="pageTitle" text="Dashboard" style="-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
-            <Label fx:id="pageDescription" text="" style="-fx-text-fill: #64748B;"/>
-        </VBox>
-    </top>
-
     <center>
         <StackPane fx:id="contentArea">
-            <padding><Insets top="22" right="26" bottom="22" left="26"/></padding>
+            <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
         </StackPane>
     </center>
 </BorderPane>

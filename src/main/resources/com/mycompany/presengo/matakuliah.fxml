@@ -27,7 +27,6 @@
         <Button text="Tambah" onAction="#tambah" styleClass="btn-primary"/>
         <Button text="Simpan Perubahan" onAction="#ubah" styleClass="btn-success"/>
         <Button text="Hapus" onAction="#hapus" styleClass="btn-danger"/>
-        <Button text="Bersihkan Form" onAction="#bersihkan" styleClass="btn-secondary"/>
     </HBox>
 
     <TableView fx:id="tableMataKuliah" VBox.vgrow="ALWAYS">

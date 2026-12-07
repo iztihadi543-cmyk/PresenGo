@@ -25,7 +25,7 @@
         </GridPane>
         <HBox spacing="8">
             <Button text="Buat Sesi" onAction="#buatSesi" styleClass="btn-primary"/>
-            <Button text="Buka Sesi &amp; Tampilkan QR" onAction="#bukaSesiQr" styleClass="btn-success"/>
+            <Button text="Buka &amp; QR" onAction="#tampilkanQr" styleClass="btn-success"/>
             <Button text="Tutup Sesi" onAction="#tutupSesi" styleClass="btn-secondary"/>
             <Button text="Hapus" onAction="#hapusSesi" styleClass="btn-danger"/>
         </HBox>

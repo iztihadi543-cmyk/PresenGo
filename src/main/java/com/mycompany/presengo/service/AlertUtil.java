@@ -36,14 +36,6 @@ public final class AlertUtil {
         return alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
     }
 
-    /** Pertanyaan dengan tombol Ya / Tidak. */
-    public static boolean yaTidak(String message) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.YES, ButtonType.NO);
-        alert.setTitle("Konfirmasi");
-        alert.setHeaderText(null);
-        return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
-    }
-
     /** Memvalidasi objek model secara polimorfik; menampilkan peringatan jika tidak valid. */
     public static boolean validasi(Validatable model) {
         try {

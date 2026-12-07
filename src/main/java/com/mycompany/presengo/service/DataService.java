@@ -69,10 +69,6 @@ public class DataService {
         }
     }
 
-    public int hitungMahasiswa() throws SQLException {
-        return DatabaseConnection.hitung("SELECT COUNT(*) FROM mahasiswa");
-    }
-
     // ===================== MATA KULIAH =====================
 
     public ObservableList<MataKuliah> findAllMataKuliah() throws SQLException {
@@ -127,9 +123,5 @@ public class DataService {
             ps.setInt(1, mk.getId());
             ps.executeUpdate();
         }
-    }
-
-    public int hitungMataKuliah() throws SQLException {
-        return DatabaseConnection.hitung("SELECT COUNT(*) FROM mata_kuliah");
     }
 }

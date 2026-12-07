@@ -129,7 +129,6 @@ public class MataKuliahController {
         }
     }
 
-    @FXML
     private void bersihkan() {
         txtKode.clear();
         txtNama.clear();

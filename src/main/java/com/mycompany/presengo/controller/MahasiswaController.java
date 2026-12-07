@@ -149,7 +149,6 @@ public class MahasiswaController {
         }
     }
 
-    @FXML
     private void bersihkanForm() {
         txtNama.clear();
         txtNim.clear();

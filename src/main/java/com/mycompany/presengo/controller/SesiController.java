@@ -132,8 +132,9 @@ public class SesiController {
         }
         try {
             int pertemuan = Integer.parseInt(txtPertemuan.getText().trim());
-            if (pertemuan <= 0) {
-                AlertUtil.warning("Pertemuan harus lebih dari 0!");
+            SesiPresensi sesiBaru = new SesiPresensi(
+                    0, mk, pertemuan, dpTanggal.getValue(), txtTopik.getText().trim(), SesiPresensi.DITUTUP);
+            if (!AlertUtil.validasi(sesiBaru)) {
                 return;
             }
             presensiService.tambahSesi(mk.getId(), pertemuan, dpTanggal.getValue(),

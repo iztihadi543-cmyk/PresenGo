@@ -5,10 +5,12 @@ import java.time.LocalDate;
 /**
  * Model data sesi presensi pada suatu mata kuliah.
  */
-public class SesiPresensi {
+public class SesiPresensi implements Validatable {
 
     public static final String DIBUKA = "DIBUKA";
     public static final String DITUTUP = "DITUTUP";
+    public static final int PERTEMUAN_MIN = 1;
+    public static final int PERTEMUAN_MAX = 16;
 
     private int id;
     private MataKuliah mataKuliah;
@@ -80,6 +82,23 @@ public class SesiPresensi {
     /** @return {@code true} jika status sesi adalah {@value #DIBUKA} */
     public boolean isDibuka() {
         return DIBUKA.equals(status);
+    }
+
+    /**
+     * Memvalidasi data sesi presensi.
+     *
+     * @throws IllegalArgumentException jika mata kuliah/tanggal kosong atau pertemuan di luar
+     *                                  rentang {@value #PERTEMUAN_MIN} - {@value #PERTEMUAN_MAX}
+     */
+    @Override
+    public void validasi() {
+        if (mataKuliah == null || tanggal == null) {
+            throw new IllegalArgumentException("Mata kuliah dan tanggal wajib diisi!");
+        }
+        if (pertemuan < PERTEMUAN_MIN || pertemuan > PERTEMUAN_MAX) {
+            throw new IllegalArgumentException(
+                    "Pertemuan harus antara " + PERTEMUAN_MIN + " - " + PERTEMUAN_MAX + "!");
+        }
     }
 
     /** @return ringkasan sesi berformat {@code Kode | Pertemuan N | Tanggal} */

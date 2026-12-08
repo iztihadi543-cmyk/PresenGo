@@ -10,6 +10,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+/**
+ * Controller untuk mengelola form dan tabel CRUD Mata Kuliah.
+ */
 public class MataKuliahController {
 
     @FXML private TextField txtKode;
@@ -24,6 +27,7 @@ public class MataKuliahController {
 
     private final DataService service = new DataService();
 
+    /** Menyiapkan kolom tabel, listener pilihan baris, dan memuat data mata kuliah. */
     @FXML
     public void initialize() {
         kolomKode.setCellValueFactory(new PropertyValueFactory<>("kode"));

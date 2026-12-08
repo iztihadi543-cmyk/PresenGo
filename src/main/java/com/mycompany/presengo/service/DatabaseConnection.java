@@ -25,11 +25,21 @@ public final class DatabaseConnection {
     private DatabaseConnection() {
     }
 
+    /**
+     * Membuka koneksi JDBC baru ke database MySQL {@value #DATABASE}.
+     *
+     * @return objek {@link Connection} yang aktif
+     * @throws SQLException jika koneksi ke server MySQL gagal
+     */
     public static Connection getConnection() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    /** Membuat tabel jika belum ada. */
+    /**
+     * Membuat tabel-tabel utama PresenGo secara otomatis jika belum tersedia.
+     *
+     * @throws SQLException jika gagal mengeksekusi perintah DDL
+     */
     public static void initialize() throws SQLException {
         try (Connection conn = getConnection(); Statement st = conn.createStatement()) {
             st.executeUpdate("""

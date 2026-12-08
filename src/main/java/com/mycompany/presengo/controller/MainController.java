@@ -8,6 +8,9 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 
+/**
+ * Controller utama untuk navigasi sidebar antar halaman PresenGo.
+ */
 public class MainController {
 
     @FXML private StackPane contentArea;
@@ -15,6 +18,7 @@ public class MainController {
     @FXML private Button btnMahasiswa;
     @FXML private Button btnMataKuliah;
 
+    /** Memuat halaman awal Sesi & Presensi saat jendela dibuka. */
     @FXML
     public void initialize() {
         showSessions();

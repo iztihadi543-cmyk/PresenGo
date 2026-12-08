@@ -10,6 +10,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+/**
+ * Controller untuk mengelola form dan tabel CRUD Data Mahasiswa.
+ */
 public class MahasiswaController {
 
     @FXML private TextField txtNama;
@@ -24,6 +27,7 @@ public class MahasiswaController {
 
     private final DataService dataService = new DataService();
 
+    /** Menyiapkan kolom tabel, listener pilihan baris, dan memuat data mahasiswa. */
     @FXML
     public void initialize() {
         kolomNama.setCellValueFactory(new PropertyValueFactory<>("nama"));

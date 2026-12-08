@@ -28,7 +28,14 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ * Controller untuk mengelola sesi perkuliahan, presensi manual, dan tampilan QR Code.
+ */
 public class SesiController {
+
+    private static final int UKURAN_QR = 260;
+    private static final double PADDING_POPUP = 16;
+    private static final double SPACING_POPUP = 10;
 
     @FXML private ComboBox<MataKuliah> cbMataKuliah;
     @FXML private TextField txtPertemuan;
@@ -51,6 +58,7 @@ public class SesiController {
     private final PresensiService presensiService = new PresensiService();
     private final DataService dataService = new DataService();
 
+    /** Menyiapkan tabel sesi, tabel presensi auto-save, dan callback auto-refresh QR. */
     @FXML
     public void initialize() {
         dpTanggal.setValue(LocalDate.now());
@@ -162,12 +170,12 @@ public class SesiController {
             QrService.mulaiServer();
             String url = QrService.getUrl(s.getId());
 
-            VBox root = new VBox(10,
+            VBox root = new VBox(SPACING_POPUP,
                     new Label(s.toString()),
-                    new ImageView(QrService.buatGambarQr(url, 260)),
+                    new ImageView(QrService.buatGambarQr(url, UKURAN_QR)),
                     new Label(url));
             root.setAlignment(Pos.CENTER);
-            root.setPadding(new Insets(16));
+            root.setPadding(new Insets(PADDING_POPUP));
 
             Stage popup = new Stage();
             popup.setTitle("QR Presensi");

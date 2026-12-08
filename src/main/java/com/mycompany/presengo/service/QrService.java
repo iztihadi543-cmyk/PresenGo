@@ -1,6 +1,7 @@
 package com.mycompany.presengo.service;
 
 import com.google.zxing.BarcodeFormat;
+import com.google.zxing.WriterException;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.sun.net.httpserver.HttpExchange;
@@ -17,20 +18,37 @@ import javafx.scene.image.PixelWriter;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 
-/** Layanan QR Code + server HTTP mini untuk presensi lewat HP. */
+/**
+ * Layanan QR Code dan server HTTP mini untuk presensi mahasiswa melalui HP.
+ */
 public final class QrService {
 
     public static final int PORT = 8080;
+    private static final int HTTP_OK = 200;
+    private static final String DNS_PROBE_HOST = "8.8.8.8";
+    private static final int DNS_PROBE_PORT = 80;
+
     private static HttpServer server;
     private static Runnable onPresensiMasuk;
     private static final PresensiService presensiService = new PresensiService();
 
-    private QrService() {}
+    private QrService() {
+    }
 
+    /**
+     * Mendaftarkan callback yang dijalankan setiap kali presensi QR berhasil disimpan.
+     *
+     * @param aksi aksi pembaruan UI (misalnya me-refresh tabel presensi)
+     */
     public static void setOnPresensiMasuk(Runnable aksi) {
         onPresensiMasuk = aksi;
     }
 
+    /**
+     * Menjalankan server HTTP mini di port {@value #PORT} jika belum berjalan.
+     *
+     * @throws IOException jika port gagal dibuka atau sudah digunakan aplikasi lain
+     */
     public static void mulaiServer() throws IOException {
         if (server == null) {
             server = HttpServer.create(new InetSocketAddress(PORT), 0);
@@ -39,6 +57,7 @@ public final class QrService {
         }
     }
 
+    /** Menghentikan server HTTP mini apabila sedang berjalan. */
     public static void hentikanServer() {
         if (server != null) {
             server.stop(0);
@@ -46,15 +65,31 @@ public final class QrService {
         }
     }
 
+    /**
+     * Membentuk URL presensi lokal untuk suatu sesi.
+     *
+     * @param sesiId ID sesi presensi
+     * @return URL lengkap menuju halaman presensi sesi tersebut
+     */
     public static String getUrl(int sesiId) {
         String ip = "localhost";
         try (DatagramSocket s = new DatagramSocket()) {
-            s.connect(InetAddress.getByName("8.8.8.8"), 80);
+            s.connect(InetAddress.getByName(DNS_PROBE_HOST), DNS_PROBE_PORT);
             ip = s.getLocalAddress().getHostAddress();
-        } catch (IOException ignored) {}
+        } catch (IOException e) {
+            System.err.println("Deteksi IP lokal gagal, fallback ke localhost: " + e.getMessage());
+        }
         return "http://" + ip + ":" + PORT + "/presensi?sesi=" + sesiId;
     }
 
+    /**
+     * Mengonversi teks menjadi gambar QR Code untuk ditampilkan pada JavaFX.
+     *
+     * @param teks   teks atau URL yang akan dikodekan ke QR
+     * @param ukuran lebar dan tinggi gambar QR dalam piksel
+     * @return objek {@link Image} berisi gambar QR Code
+     * @throws IllegalStateException jika proses encoding QR gagal
+     */
     public static Image buatGambarQr(String teks, int ukuran) {
         try {
             BitMatrix m = new QRCodeWriter().encode(teks, BarcodeFormat.QR_CODE, ukuran, ukuran);
@@ -66,8 +101,8 @@ public final class QrService {
                 }
             }
             return img;
-        } catch (Exception e) {
-            throw new IllegalStateException("Gagal membuat QR", e);
+        } catch (WriterException e) {
+            throw new IllegalStateException("Gagal membuat QR: " + e.getMessage(), e);
         }
     }
 
@@ -79,7 +114,9 @@ public final class QrService {
             String nim = param(body, "nim").trim();
             try {
                 String nama = presensiService.catatHadirByNim(Integer.parseInt(sesi), nim);
-                if (onPresensiMasuk != null) onPresensiMasuk.run();
+                if (onPresensiMasuk != null) {
+                    onPresensiMasuk.run();
+                }
                 html = "<h2>Presensi Berhasil</h2><p>Halo <b>" + nama + "</b>, kehadiran tercatat.</p>";
             } catch (Exception e) {
                 html = form(sesi, e.getMessage());
@@ -93,7 +130,7 @@ public final class QrService {
                 + "<body style='font-family:sans-serif;max-width:340px;margin:40px auto'>" + html + "</body></html>")
                 .getBytes(StandardCharsets.UTF_8);
         ex.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
-        ex.sendResponseHeaders(200, data.length);
+        ex.sendResponseHeaders(HTTP_OK, data.length);
         try (OutputStream out = ex.getResponseBody()) {
             out.write(data);
         }
@@ -109,7 +146,9 @@ public final class QrService {
     }
 
     private static String param(String q, String key) {
-        if (q == null) return "";
+        if (q == null) {
+            return "";
+        }
         for (String p : q.split("&")) {
             String[] kv = p.split("=", 2);
             if (kv.length == 2 && kv[0].equals(key)) {

@@ -1,88 +1,61 @@
 # PresenGo
 
-**PresenGo** is a student attendance management application designed to provide a more structured, practical, and efficient approach to attendance management.
+**PresenGo** adalah aplikasi desktop manajemen presensi mahasiswa berbasis **JavaFX** dan **MySQL (JDBC)** yang menerapkan prinsip **Pemrograman Berorientasi Objek (PBO)**, arsitektur **MVC**, **Clean Code**, serta fitur **QR Code** untuk pencatatan kehadiran mandiri melalui HP.
 
-The project aims to develop a digital attendance system with a focus on simplicity, usability, and reliable data management. Built with Java, PresenGo is designed to evolve into a more complete and maintainable application.
+## Fitur Utama
 
-## Overview
+- **Sesi & Presensi:** buat, buka, tutup, dan hapus sesi perkuliahan; tampilkan **QR Code** agar mahasiswa bisa mencatat kehadiran langsung dari HP (jaringan WiFi/hotspot lokal yang sama); serta ubah status kehadiran (`Hadir`, `Izin`, `Sakit`, `Alpa`) secara langsung dengan penyimpanan otomatis ke MySQL.
+- **Data Mahasiswa:** CRUD data mahasiswa beserta validasi input.
+- **Mata Kuliah:** CRUD data mata kuliah dan dosen pengampu beserta validasi input.
 
-Attendance management is an important part of academic activities. However, conventional attendance processes can be time-consuming and difficult to manage efficiently.
-
-PresenGo aims to simplify this process through a digital system that supports attendance recording and student data management.
-
-## Key Objectives
-
-- Simplify student attendance management.
-- Provide a structured approach to storing and managing student information.
-- Build a maintainable application using Object-Oriented Programming principles.
-- Establish a foundation for future attendance features and improvements.
-
-## Tech Stack
-
-| Technology | Purpose |
-|---|---|
-| Java | Main programming language |
-| JavaFX | Desktop user interface |
-| Maven | Dependency and project management |
-| Apache NetBeans | Development environment |
-
-## Project Structure
+## Struktur Arsitektur MVC
 
 ```text
 PresenGo/
 ├── pom.xml
+├── database/
+│   └── presengo.sql              # Skema tabel & data awal MySQL
 └── src/
-    └── main/
-        ├── java/
-        │   └── com/mycompany/presengo/
-        │       ├── app/
-        │       ├── controller/
-        │       ├── model/
-        │       └── service/
-        └── resources/
-            └── com/mycompany/presengo/
+    ├── main/
+    │   ├── java/com/mycompany/presengo/
+    │   │   ├── app/              # Entry point aplikasi (App.java)
+    │   │   ├── model/            # MODEL: Pengguna, Mahasiswa, MataKuliah, SesiPresensi, Presensi, Validatable
+    │   │   ├── controller/       # CONTROLLER: MainController, SesiController, MahasiswaController, MataKuliahController
+    │   │   └── service/          # SERVICE: DatabaseConnection, DataService, PresensiService, QrService, AlertUtil
+    │   └── resources/com/mycompany/presengo/
+    │       ├── main.fxml         # VIEW: Kerangka navigasi utama
+    │       ├── sesi.fxml         # VIEW: Halaman Sesi & Presensi
+    │       ├── mahasiswa.fxml    # VIEW: Halaman Data Mahasiswa
+    │       ├── matakuliah.fxml   # VIEW: Halaman Mata Kuliah
+    │       └── style.css         # Gaya tampilan JavaFX
+    └── test/
+        └── java/com/mycompany/presengo/model/
+            ├── MahasiswaTest.java
+            ├── MataKuliahTest.java
+            └── SesiPresensiTest.java
 ```
 
-## Getting Started
+## Prasyarat
 
-### Prerequisites
+- **JDK 21**
+- **Apache Maven** (atau Apache NetBeans)
+- **MySQL / Laragon** berjalan di `localhost:3306` (user `root`, password kosong — dapat diatur di `service/DatabaseConnection.java`)
 
-- Java Development Kit (JDK)
-- Apache NetBeans or another Java IDE
-- Maven
+## Cara Menjalankan Aplikasi
 
-### Installation
-
-1. Clone this repository:
-
+1. Pastikan **Laragon / MySQL** sudah berjalan.
+2. Database `presengo` dan 4 tabelnya dibuat otomatis saat aplikasi dijalankan (atau impor `database/presengo.sql` untuk memuat 36 data awal mahasiswa).
+3. Jalankan aplikasi melalui NetBeans (**Run Project**) atau terminal:
    ```bash
-   git clone https://github.com/USERNAME/PresenGo.git
+   mvn clean javafx:run
    ```
 
-2. Open the project in Apache NetBeans.
-3. Allow Maven to resolve the required dependencies.
-4. Run `App.java` (atau tombol Run di NetBeans) to launch the JavaFX application.
+## Cara Menjalankan Unit Testing (JUnit 5)
 
-## Fitur
+Jalankan pengujian otomatis melalui NetBeans (**Test Project**) atau terminal:
 
-- Sesi & Presensi: buat/buka/tutup/hapus sesi, tampilkan QR sederhana, dan catat kehadiran mahasiswa (Hadir/Izin/Sakit/Alpa)
-- CRUD Data Mahasiswa
-- CRUD Mata Kuliah
+```bash
+mvn test
+```
 
-## Database (Laragon / MySQL)
-
-- Host `localhost:3306`, user `root`, password kosong (atur di `service/DatabaseConnection.java`)
-- Database `presengo` dan tabel-tabelnya dibuat otomatis saat aplikasi dijalankan
-- Skema + data contoh tersedia di `database/presengo.sql` (bisa diimpor lewat HeidiSQL)
-
-Jalankan: `mvn clean javafx:run` atau klik Run di NetBeans.
-
-## Project Status
-
-**Currently in Development**
-
-PresenGo is an evolving project. Its architecture and features will continue to grow throughout development, with the long-term goal of building a functional and maintainable attendance management application.
-
----
-
-*Built with Java, developed step by step.*
+Seluruh skenario pengujian (`MahasiswaTest`, `MataKuliahTest`, `SesiPresensiTest`) mencakup kasus normal, kasus batas (*boundary*), dan penanganan exception (`IllegalArgumentException`).

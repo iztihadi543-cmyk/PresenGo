@@ -15,6 +15,12 @@ public class DataService {
 
     // ===================== MAHASISWA =====================
 
+    /**
+     * Mengambil seluruh data mahasiswa terurut berdasarkan NPM.
+     *
+     * @return daftar mahasiswa untuk ditampilkan pada tabel JavaFX
+     * @throws SQLException jika query database gagal
+     */
     public ObservableList<Mahasiswa> findAllMahasiswa() throws SQLException {
         ObservableList<Mahasiswa> list = FXCollections.observableArrayList();
         try (Connection c = DatabaseConnection.getConnection();
@@ -32,6 +38,13 @@ public class DataService {
                 rs.getString("program_studi"), rs.getInt("angkatan"));
     }
 
+    /**
+     * Menyimpan data mahasiswa baru ke database.
+     *
+     * @param m objek mahasiswa yang akan ditambahkan
+     * @throws SQLException             jika query gagal
+     * @throws IllegalArgumentException jika NPM sudah terdaftar
+     */
     public void tambahMahasiswa(Mahasiswa m) throws SQLException {
         String sql = "INSERT INTO mahasiswa (nim, nama, program_studi, angkatan) VALUES (?, ?, ?, ?)";
         try (Connection c = DatabaseConnection.getConnection();
@@ -46,6 +59,13 @@ public class DataService {
         }
     }
 
+    /**
+     * Memperbarui data mahasiswa yang sudah ada.
+     *
+     * @param m objek mahasiswa dengan data terbaru
+     * @throws SQLException             jika query gagal
+     * @throws IllegalArgumentException jika NPM sudah dipakai mahasiswa lain
+     */
     public void ubahMahasiswa(Mahasiswa m) throws SQLException {
         String sql = "UPDATE mahasiswa SET nim = ?, nama = ?, program_studi = ?, angkatan = ? WHERE id = ?";
         try (Connection c = DatabaseConnection.getConnection();
@@ -61,6 +81,12 @@ public class DataService {
         }
     }
 
+    /**
+     * Menghapus data mahasiswa berdasarkan ID.
+     *
+     * @param m objek mahasiswa yang akan dihapus
+     * @throws SQLException jika query gagal
+     */
     public void hapusMahasiswa(Mahasiswa m) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement("DELETE FROM mahasiswa WHERE id = ?")) {
@@ -71,6 +97,12 @@ public class DataService {
 
     // ===================== MATA KULIAH =====================
 
+    /**
+     * Mengambil seluruh data mata kuliah terurut berdasarkan kode.
+     *
+     * @return daftar mata kuliah
+     * @throws SQLException jika query gagal
+     */
     public ObservableList<MataKuliah> findAllMataKuliah() throws SQLException {
         ObservableList<MataKuliah> list = FXCollections.observableArrayList();
         try (Connection c = DatabaseConnection.getConnection();
@@ -88,6 +120,13 @@ public class DataService {
                 rs.getString("nama"), rs.getInt("sks"), rs.getString("dosen"));
     }
 
+    /**
+     * Menambahkan data mata kuliah baru ke database.
+     *
+     * @param mk objek mata kuliah baru
+     * @throws SQLException             jika query gagal
+     * @throws IllegalArgumentException jika kode mata kuliah sudah terdaftar
+     */
     public void tambahMataKuliah(MataKuliah mk) throws SQLException {
         String sql = "INSERT INTO mata_kuliah (kode, nama, sks, dosen) VALUES (?, ?, ?, ?)";
         try (Connection c = DatabaseConnection.getConnection();
@@ -102,6 +141,13 @@ public class DataService {
         }
     }
 
+    /**
+     * Memperbarui data mata kuliah berdasarkan ID.
+     *
+     * @param mk objek mata kuliah dengan data terbaru
+     * @throws SQLException             jika query gagal
+     * @throws IllegalArgumentException jika kode mata kuliah sudah digunakan
+     */
     public void ubahMataKuliah(MataKuliah mk) throws SQLException {
         String sql = "UPDATE mata_kuliah SET kode = ?, nama = ?, sks = ?, dosen = ? WHERE id = ?";
         try (Connection c = DatabaseConnection.getConnection();
@@ -117,6 +163,12 @@ public class DataService {
         }
     }
 
+    /**
+     * Menghapus mata kuliah berdasarkan ID.
+     *
+     * @param mk objek mata kuliah yang akan dihapus
+     * @throws SQLException jika query gagal
+     */
     public void hapusMataKuliah(MataKuliah mk) throws SQLException {
         try (Connection c = DatabaseConnection.getConnection();
              PreparedStatement ps = c.prepareStatement("DELETE FROM mata_kuliah WHERE id = ?")) {
